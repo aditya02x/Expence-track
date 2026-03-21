@@ -11,7 +11,7 @@ export const createExpense = async (req,res)=>{
         return res.status(400).json({message:"All fields are reuired"})
     
     }
-    if(amount<=){
+    if(amount<=500){
         return res.status(400).json({message:"Amount must be positive"})
     }
 
