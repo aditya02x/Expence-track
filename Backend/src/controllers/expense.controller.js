@@ -125,3 +125,33 @@ export const deleteExpense = async (req,res)=>{
     });
     }
 }
+
+export const getAnalytics = async (req, res) => {
+  try {
+    const result = await Expense.aggregate([
+      { $match: { user: req.user._id } },
+      {
+        $group: {
+          _id: "$category",
+          total: { $sum: "$amount" }
+        }
+      }
+    ]);
+
+    const byCategory = result.map(item => ({
+      category: item._id,
+      total: item.total
+    }));
+
+    const total = byCategory.reduce((acc, item) => acc + item.total, 0);
+
+    return res.status(200).json({
+      total,
+      byCategory
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
