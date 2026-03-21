@@ -94,3 +94,34 @@ export const updateExpense = async (req,res)=>{
     
   }
 }
+export const deleteExpense = async (req,res)=>{
+    try {
+        //find user
+        
+        const expense = await Expense.findById(req.params.id)
+        if(!expense){
+             return res.status(404).json({message:"No Expense Found"});
+
+        }
+        if(expense.user.toString() !== req.user._id.toString()){
+            return res.status(403).json({
+            message:"Not Authorized"
+        });
+
+       
+
+
+        }
+         await expense.deleteOne()
+        return res.status(200).json({
+  message: "Expense deleted"
+});
+
+        
+    } catch (error) {
+        console.log(error);
+    return res.status(500).json({
+      message: "Internal Server Error",
+    });
+    }
+}
