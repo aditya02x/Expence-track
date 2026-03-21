@@ -3,10 +3,16 @@ import Expense from "../models/expence.model.js";
 
 export const createExpense = async (req,res)=>{
     try {
-        const {title,amount,category,date} =req.body
+        const {title,amount,category,date} =req.body;
+
+    
 
     if(!title || !amount || !category || !date){
         return res.status(400).json({message:"All fields are reuired"})
+    
+    }
+    if(amount<=){
+        return res.status(400).json({message:"Amount must be positive"})
     }
 
    const  newExpenses = new Expense({
@@ -52,21 +58,39 @@ export const getExpenses = async (req,res)=>{
 
 export const updateExpense = async (req,res)=>{
     //find expens
-   try {
-     const expense = await Expense.findById(id)
-
-    if(!expense){
-        return res.status(404).json({
-            message:"No Expense Found"
-        })
-    }
-
-    const realowner = await expense.user.toString() !== req.user._id
-
-    if(!realowner){
-        return res.status(403).json.({message:"NOT AUTHORIZED"})
-    }
+  try {
     
-   } catch (error) {
-    console.log(error)
+    const {title,amount,category,date}=req.body
+    const expense = await Expense.findById(req.params.id);
+    if(!expense){
+        return res.status(404).json({message:"No Expense Found"});
+
+    }
+    //check ownership
+    if(expense.user.toString() !== req.user._id.toString()){
+        return res.status(403).json({
+            message:"Not Authorized"
+        });
+
+    
+    }
+    //update field only if provided
+    expense.title = title || expense.title;
+    expense.amount = amount || expense.amount;
+    expense.category = category || expense.category;
+    expense.date = date || expense.date;
+
+    await expense.save();
+
+    return res.status(200).json({
+        message:"Expense Updated",
+        expense,
+    })
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+        message:"Internal Server Error"
+    })
+    
+  }
 }
